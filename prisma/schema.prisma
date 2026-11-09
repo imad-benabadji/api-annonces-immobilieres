@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  AGENT
+  ADMIN
+}
+
+enum TypeBien {
+  VENTE
+  LOCATION
+}
+
+enum StatutPublication {
+  BROUILLON
+  PUBLIEE
+}
+
+enum StatutBien {
+  DISPONIBLE
+  LOUE
+  VENDU
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  // Haché par argon2. Ne doit JAMAIS sortir de l'API (select explicites).
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  annonces  Annonce[]
+  questions Question[]
+  reponses  Reponse[]
+  favoris   Favori[]
+}
+
+model Annonce {
+  id                Int               @id @default(autoincrement())
+  titre             String
+  description       String
+  typeBien          TypeBien
+  statutPublication StatutPublication @default(BROUILLON)
+  statutBien        StatutBien        @default(DISPONIBLE)
+  // Int en euros : Float = erreurs d'arrondi, Decimal = objet non sérialisable tel quel
+  prix              Int
+  ville             String
+  surface           Int?
+  dateDisponibilite DateTime
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  auteurId  String
+  auteur    User       @relation(fields: [auteurId], references: [id], onDelete: Cascade)
+  photos    Photo[]
+  questions Question[]
+  favoris   Favori[]
+
+  // Liste publique : WHERE statutPublication = 'PUBLIEE' ORDER BY createdAt DESC
+  @@index([statutPublication, createdAt])
+  // Vérification de propriété (filtre auteurId) et "mes annonces"
+  @@index([auteurId])
+  // Filtre ?ville=
+  @@index([ville])
+}
+
+model Photo {
+  id        Int      @id @default(autoincrement())
+  url       String
+  alt       String
+  ordre     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  annonceId Int
+  annonce   Annonce @relation(fields: [annonceId], references: [id], onDelete: Cascade)
+
+  @@index([annonceId])
+}
+
+model Question {
+  id        Int      @id @default(autoincrement())
+  contenu   String
+  createdAt DateTime @default(now())
+
+  annonceId Int
+  annonce   Annonce  @relation(fields: [annonceId], references: [id], onDelete: Cascade)
+  auteurId  String
+  auteur    User     @relation(fields: [auteurId], references: [id], onDelete: Cascade)
+  reponse   Reponse?
+
+  @@index([annonceId, createdAt])
+}
+
+model Reponse {
+  id        Int      @id @default(autoincrement())
+  contenu   String
+  createdAt DateTime @default(now())
+
+  // @unique : une seule réponse par question, garanti par la base → 409
+  questionId Int      @unique
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  auteurId   String
+  auteur     User     @relation(fields: [auteurId], references: [id], onDelete: Cascade)
+}
+
+model Favori {
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  annonceId Int
+  annonce   Annonce @relation(fields: [annonceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, annonceId])
+  @@index([annonceId])
+}
