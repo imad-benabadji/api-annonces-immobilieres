@@ -2,6 +2,8 @@ import { createMiddleware } from "hono/factory";
 import { ApiError } from "../lib/erreurs";
 import { verifierJeton } from "../lib/jwt";
 import type { AppEnv } from "../types";
+import { aLeRole, type Role } from "../lib/authz";
+
 
 function extraireJeton(entete: string | undefined) {
   if (!entete) return null;
@@ -25,3 +27,13 @@ export const authOptionnelle = createMiddleware<AppEnv>(async (c, next) => {
   c.set("user", jeton ? await verifierJeton(jeton) : null);
   await next();
 });
+
+// Autorisation au niveau FONCTION : à placer après `authentifier`.
+// Mauvais rôle → 403 (ici on peut le dire : la route existe pour tout le monde).
+export const exigerRole = (...roles: Role[]) =>
+  createMiddleware<AppEnv>(async (c, next) => {
+    if (!aLeRole(c.get("user"), roles)) {
+      throw new ApiError(403, "FORBIDDEN", "Action réservée aux rôles : " + roles.join(", "));
+    }
+    await next();
+  });

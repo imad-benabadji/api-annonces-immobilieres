@@ -10,6 +10,12 @@ const Env = z.object({
   // Durée de vie du jeton d'accès, en secondes (1 h par défaut)
   JWT_EXPIRES_IN: z.coerce.number().int().positive().default(3600),
   PORT: z.coerce.number().int().positive().default(3000),
+  // Origines navigateur autorisées, séparées par des virgules. Jamais "*".
+  CORS_ORIGINS: z
+    .string()
+    .default("http://localhost:5173")
+    .transform((s) => s.split(",").map((o) => o.trim()).filter(Boolean))
+    .pipe(z.array(z.url()).min(1)),
 });
 
 export const env = Env.parse(process.env);

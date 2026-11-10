@@ -1,16 +1,19 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { swaggerUI } from "@hono/swagger-ui";
+import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
 import { Prisma } from "./generated/prisma/client";
 import { env } from "./env";
 import { ApiError, corpsErreur, detailsDepuisZod } from "./lib/erreurs";
-import { sante } from "./routes/sante";
+import { annonces } from "./routes/annonces";
+import { questions } from "./routes/questions";
 import { auth } from "./routes/auth";
+import { sante } from "./routes/sante";
 import type { AppEnv } from "./types";
 
-export const app = new OpenAPIHono<AppEnv>({  
+export const app = new OpenAPIHono<AppEnv>({
   // Appelé quand un schéma (body, query, path) échoue :
   // on remplace la réponse par défaut par NOTRE format d'erreur.
   defaultHook: (result, c) => {
@@ -26,9 +29,24 @@ export const app = new OpenAPIHono<AppEnv>({
 if (env.NODE_ENV !== "test") app.use(logger());
 app.use(secureHeaders()); // en-têtes de sécurité de base (nosniff, frame-options…)
 
+// CORS : règle appliquée par le NAVIGATEUR (curl, Postman, un script l'ignorent).
+// Elle protège l'utilisateur d'un site tiers, pas notre serveur.
+app.use(
+  cors({
+    origin: env.CORS_ORIGINS, // liste explicite, jamais "*"
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowHeaders: ["Authorization", "Content-Type", "If-None-Match"],
+    exposeHeaders: ["Location", "ETag"], // lisibles par le JS du client
+    credentials: false, // Bearer en en-tête, pas de cookie à transmettre
+    maxAge: 600, // le navigateur garde la réponse préliminaire 10 min
+  }),
+);
+
 // --- Routes ---
 app.route("/", sante);
 app.route("/", auth);
+app.route("/", annonces);
+app.route("/", questions);
 
 // --- Contrat OpenAPI ---
 app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
@@ -59,7 +77,7 @@ app.onError((err, c) => {
     if (err.code === "P2002") return c.json(corpsErreur("CONFLICT", "Cette ressource existe déjà"), 409);
     if (err.code === "P2025") return c.json(corpsErreur("NOT_FOUND", "Ressource introuvable"), 404);
   }
-  // Inattendu : détail logué côté serveur, JAMAIS renvoyé au client
+  // Inattendu : on logue le détail côté serveur, on ne le renvoie JAMAIS au client
   console.error(err);
   return c.json(corpsErreur("INTERNAL_ERROR", "Erreur interne"), 500);
 });
