@@ -7,8 +7,10 @@ import { Prisma } from "./generated/prisma/client";
 import { env } from "./env";
 import { ApiError, corpsErreur, detailsDepuisZod } from "./lib/erreurs";
 import { sante } from "./routes/sante";
+import { auth } from "./routes/auth";
+import type { AppEnv } from "./types";
 
-export const app = new OpenAPIHono({
+export const app = new OpenAPIHono<AppEnv>({  
   // Appelé quand un schéma (body, query, path) échoue :
   // on remplace la réponse par défaut par NOTRE format d'erreur.
   defaultHook: (result, c) => {
@@ -26,6 +28,7 @@ app.use(secureHeaders()); // en-têtes de sécurité de base (nosniff, frame-opt
 
 // --- Routes ---
 app.route("/", sante);
+app.route("/", auth);
 
 // --- Contrat OpenAPI ---
 app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
