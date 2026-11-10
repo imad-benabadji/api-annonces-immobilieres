@@ -26,3 +26,10 @@ export function filtreModifiables(acteur: Acteur) {
   if (acteur.role === "ADMIN") return {};
   return { auteurId: acteur.id };
 }
+
+// Questions auxquelles un acteur peut RÉPONDRE : celles posées sur une annonce
+// qu'il peut modifier (AGENT → ses annonces ; ADMIN → toutes).
+// Filtre sur la RELATION : la propriété est vérifiée via l'annonce parente.
+export function filtreQuestionsRepondables(acteur: Acteur) {
+  return { annonce: filtreModifiables(acteur) };
+}
