@@ -94,7 +94,7 @@ export const CreerAnnonceSchema = z
     prix: z.number().int().positive().max(100_000_000),
     ville: z.string().trim().min(1).max(100),
     surface: z.number().int().positive().max(100_000).optional(),
-    dateDisponibilite: z.iso.datetime().or(z.iso.date()).openapi({ example: "2026-12-01" }),
+    dateDisponibilite: z.iso.date().openapi({ example: "2026-12-01", description: "Format AAAA-MM-JJ" }),
     statutBien: StatutBien.optional(),
     photos: z.array(PhotoEntree).max(10).optional(),
   })

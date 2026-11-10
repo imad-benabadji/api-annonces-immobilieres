@@ -5,13 +5,16 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "postinstall": "prisma generate",
+    "postinstall": "prisma generate && npm run sdk:generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "typecheck": "tsc",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "start": "tsx src/server.ts"
+    "start": "tsx src/server.ts",
+    "openapi:export": "tsx scripts/export-openapi.ts",
+    "sdk:generate": "rm -rf sdk && openapi-generator-cli generate -i openapi.json -g typescript-fetch -o sdk --additional-properties=supportsES6=true",
+    "sdk:check": "tsc -p tsconfig.sdk.json"
   },
   "repository": {
     "type": "git",
@@ -33,6 +36,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@openapitools/openapi-generator-cli": "^2.42.1",
     "@types/node": "^26.6.6",
     "prisma": "^7.10.1",
     "tsx": "^4.23.15",

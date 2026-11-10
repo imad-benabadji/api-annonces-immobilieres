@@ -27,6 +27,8 @@ const HASH_FACTICE = argon2.hash("mot-de-passe-factice-jamais-utilise");
 const inscription = createRoute({
   method: "post",
   path: "/auth/register",
+      operationId: "inscription",
+    security: [], // public
   tags: ["Authentification"],
   summary: "Créer un compte (toujours avec le rôle USER)",
   request: { body: { required: true, ...json(InscriptionSchema) } },
@@ -41,6 +43,8 @@ const inscription = createRoute({
 const connexion = createRoute({
   method: "post",
   path: "/auth/login",
+      operationId: "connexion",
+    security: [], // public
   tags: ["Authentification"],
   summary: "Obtenir un jeton d'accès JWT",
   request: { body: { required: true, ...json(ConnexionSchema) } },
@@ -55,6 +59,7 @@ const connexion = createRoute({
 const moi = createRoute({
   method: "get",
   path: "/me",
+      operationId: "moi",
   tags: ["Authentification"],
   summary: "Profil de l'utilisateur connecté",
   security: [{ bearerAuth: [] }],
