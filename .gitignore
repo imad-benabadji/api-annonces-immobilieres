@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+src/generated/
+
+# Tous les .env… SAUF l'exemple, qui doit être commité
+.env*
+!.env.example
