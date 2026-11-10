@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "postinstall": "prisma generate && npm run sdk:generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
@@ -14,7 +14,9 @@
     "start": "tsx src/server.ts",
     "openapi:export": "tsx scripts/export-openapi.ts",
     "sdk:generate": "rm -rf sdk && openapi-generator-cli generate -i openapi.json -g typescript-fetch -o sdk --additional-properties=supportsES6=true",
-    "sdk:check": "tsc -p tsconfig.sdk.json"
+    "sdk:check": "tsc -p tsconfig.sdk.json",
+    "test:e2e": "vitest run -c vitest.e2e.config.ts",
+    "pretest:e2e": "npm run openapi:export && npm run sdk:generate"
   },
   "repository": {
     "type": "git",
@@ -40,6 +42,7 @@
     "@types/node": "^26.6.6",
     "prisma": "^7.10.1",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
   }
 }

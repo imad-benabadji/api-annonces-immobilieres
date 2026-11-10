@@ -25,7 +25,7 @@ export const UtilisateurSchema = z
 // (z.object retire les clés inconnues). Le rôle est fixé côté serveur.
 export const InscriptionSchema = z
   .object({
-    email: z.email().max(254).transform((e) => e.trim().toLowerCase()).openapi({ example: "nouveau@immo.fr" }),
+    email: z.string().trim().toLowerCase().check(z.email()).max(254).openapi({ example: "nouveau@immo.fr" }),
     password: z.string().min(8).max(128).openapi({ example: "MotDePasse123!" }),
     name: z.string().trim().min(1).max(100).openapi({ example: "Camille Martin" }),
   })
@@ -33,7 +33,7 @@ export const InscriptionSchema = z
 
 export const ConnexionSchema = z
   .object({
-    email: z.email().transform((e) => e.trim().toLowerCase()).openapi({ example: "agent.a@immo.fr" }),
+    email: z.string().trim().toLowerCase().check(z.email()).max(254).openapi({ example: "agent.a@immo.fr" }),
     password: z.string().min(1).max(128).openapi({ example: "MotDePasse123!" }),
   })
   .openapi("Connexion");
