@@ -5,7 +5,9 @@ import { ErreurSchema } from "../lib/erreurs";
 const route = createRoute({
   method: "get",
   path: "/health",
-  tags: ["Système"],
+  tags: ["Sante"],
+  operationId: "sante",
+  security: [], // public
   summary: "État du service et de la base",
   responses: {
     200: {

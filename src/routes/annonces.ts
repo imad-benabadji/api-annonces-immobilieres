@@ -43,6 +43,7 @@ const lister = createRoute({
   path: "/annonces",
   tags: ["Annonces"],
   operationId: "listerAnnonces",
+    security: [], // public
   summary: "Liste paginée et filtrable des annonces PUBLIÉES",
   request: { query: ListeAnnoncesQuery },
   responses: { 200: { description: "Page d'annonces", ...json(AnnoncePageSchema) }, 400: R400 },

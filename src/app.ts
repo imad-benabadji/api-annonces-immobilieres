@@ -12,6 +12,8 @@ import { questions } from "./routes/questions";
 import { auth } from "./routes/auth";
 import { sante } from "./routes/sante";
 import type { AppEnv } from "./types";
+import { infosOpenAPI } from "./openapi";
+
 
 export const app = new OpenAPIHono<AppEnv>({
   // Appelé quand un schéma (body, query, path) échoue :
@@ -55,10 +57,7 @@ app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
   bearerFormat: "JWT",
 });
 
-app.doc31("/openapi.json", {
-  openapi: "3.1.0",
-  info: { title: "ImmoService API", version: "1.0.0", description: "API d'annonces immobilières" },
-});
+app.doc31("/openapi.json", infosOpenAPI);
 
 app.get("/docs", swaggerUI({ url: "/openapi.json" }));
 
