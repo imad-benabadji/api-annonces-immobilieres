@@ -169,6 +169,7 @@
         "properties": {
           "email": {
             "type": "string",
+            "maxLength": 254,
             "format": "email",
             "example": "agent.a@immo.fr"
           },
