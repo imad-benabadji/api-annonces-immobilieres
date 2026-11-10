@@ -5,7 +5,7 @@
 | Phase | Délégué à l'IA | Écrit / décidé par nous | Pourquoi ce partage |
 |---|---|---|---|
 | 1 · Données | Premier jet de docker-compose, prisma.config.ts, seed | Adaptation du schéma (suppression Better Auth, `Reponse` en modèle avec `@unique`, `ville`), choix d'argon2 | Le code d'infrastructure suit la doc ; les choix de modélisation, nous devons pouvoir les défendre |
-
+| 2 · Socle | Premier jet de `app.ts`, `erreurs.ts`, route `/health` | Liste des codes d'erreur stables, choix code-first avec `@hono/zod-openapi`, `tsx` pour `start` | La forme des erreurs fait partie du contrat : nous l'avons fixée nous-mêmes |
 ## 2. Suggestions rejetées
 
 1. …
