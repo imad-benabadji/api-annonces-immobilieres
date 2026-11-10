@@ -9,6 +9,7 @@ import { ApiError, corpsErreur, detailsDepuisZod } from "./lib/erreurs";
 import { sante } from "./routes/sante";
 import { auth } from "./routes/auth";
 import type { AppEnv } from "./types";
+import { annonces } from "./routes/annonces";
 
 export const app = new OpenAPIHono<AppEnv>({  
   // Appelé quand un schéma (body, query, path) échoue :
@@ -29,7 +30,7 @@ app.use(secureHeaders()); // en-têtes de sécurité de base (nosniff, frame-opt
 // --- Routes ---
 app.route("/", sante);
 app.route("/", auth);
-
+app.route("/", annonces);
 // --- Contrat OpenAPI ---
 app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
   type: "http",
