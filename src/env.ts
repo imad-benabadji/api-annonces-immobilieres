@@ -9,6 +9,8 @@ const Env = z.object({
   JWT_SECRET: z.string().min(32, "JWT_SECRET trop court (openssl rand -base64 32)"),
   // Durée de vie du jeton d'accès, en secondes (1 h par défaut)
   JWT_EXPIRES_IN: z.coerce.number().int().positive().default(3600),
+  LOGIN_MAX_TENTATIVES: z.coerce.number().int().positive().default(10),
+  LOGIN_FENETRE_SECONDES: z.coerce.number().int().positive().default(900),
   PORT: z.coerce.number().int().positive().default(3000),
   // Origines navigateur autorisées, séparées par des virgules. Jamais "*".
   CORS_ORIGINS: z

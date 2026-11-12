@@ -1,6 +1,7 @@
 import { z } from "@hono/zod-openapi";
 import { MetaSchema, PaginationQuery } from "./commun";
 
+
 export const TypeBien = z.enum(["VENTE", "LOCATION"]).openapi("TypeBien");
 export const StatutPublication = z.enum(["BROUILLON", "PUBLIEE"]).openapi("StatutPublication");
 export const StatutBien = z.enum(["DISPONIBLE", "LOUE", "VENDU"]).openapi("StatutBien");

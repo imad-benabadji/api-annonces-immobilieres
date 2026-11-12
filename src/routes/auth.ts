@@ -13,6 +13,10 @@ import {
   selectUtilisateurPublic,
   versUtilisateurPublic,
 } from "../schemas/utilisateur";
+
+import { getConnInfo } from "@hono/node-server/conninfo";
+import { enregistrerEchecConnexion, verifierQuotaConnexion } from "../lib/limitation";
+
 import type { AppEnv } from "../types";
 
 const json = <T>(schema: T) => ({ content: { "application/json": { schema } } });
@@ -52,6 +56,11 @@ const connexion = createRoute({
     200: { description: "Authentifié", ...json(JetonSchema) },
     400: erreur("Données invalides"),
     401: erreur("Identifiants invalides"),
+    429: {
+      description: "Trop de tentatives : réessayer après le délai indiqué",
+      headers: { "Retry-After": { description: "Délai en secondes", schema: { type: "integer" } } },
+      ...json(ErreurSchema),
+    },
   },
 });
 
@@ -85,6 +94,9 @@ export const auth = new OpenAPIHono<AppEnv>()
 
   .openapi(connexion, async (c) => {
     const { email, password } = c.req.valid("json");
+    // Limitation de débit AVANT toute vérification du mot de passe
+    const ip = getConnInfo(c).remote.address ?? "inconnue";
+    await verifierQuotaConnexion(ip, email);
     const user = await prisma.user.findUnique({
       where: { email },
       select: { id: true, role: true, passwordHash: true }, // usage interne, jamais renvoyé
@@ -92,8 +104,10 @@ export const auth = new OpenAPIHono<AppEnv>()
 
     const valide = await argon2.verify(user?.passwordHash ?? (await HASH_FACTICE), password);
     // Même message que l'email soit inconnu ou le mot de passe faux
-    if (!user || !valide) throw new ApiError(401, "UNAUTHENTICATED", "Identifiants invalides");
-
+    if (!user || !valide) {
+      await enregistrerEchecConnexion(ip, email);
+      throw new ApiError(401, "UNAUTHENTICATED", "Identifiants invalides");
+    }
     return c.json(
       {
         accessToken: await signerJeton({ id: user.id, role: user.role }),
@@ -108,5 +122,6 @@ export const auth = new OpenAPIHono<AppEnv>()
     const { id } = c.get("user")!; // garanti non null par `authentifier`
     const user = await prisma.user.findUnique({ where: { id }, select: selectUtilisateurPublic });
     if (!user) throw new ApiError(404, "NOT_FOUND", "Compte introuvable");
+    c.header("Cache-Control", "private, no-cache"); // données personnelles
     return c.json(versUtilisateurPublic(user), 200);
   });
