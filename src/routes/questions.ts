@@ -16,6 +16,7 @@ import {
   versReponse,
 } from "../schemas/question";
 import type { AppEnv } from "../types";
+import { cacheSelonAppelant } from "../lib/cache";
 
 const json = <T>(schema: T) => ({ content: { "application/json": { schema } } });
 const erreur = (description: string) => ({ description, ...json(ErreurSchema) });
@@ -109,6 +110,7 @@ questions.openapi(lister, async (c) => {
     }),
     prisma.question.count({ where }),
   ]);
+  cacheSelonAppelant(c, c.get("user") !== null);
   return c.json({ data: data.map(versQuestion), meta: meta(page, limit, total) }, 200);
 });
 

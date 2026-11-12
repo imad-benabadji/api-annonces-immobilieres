@@ -41,6 +41,7 @@ export class ApiError extends Error {
     public readonly code: CodeErreur,
     message: string,
     public readonly details?: DetailChamp[],
+    public readonly entetes?: Record<string, string>, // ex. Retry-After sur un 429
   ) {
     super(message);
   }

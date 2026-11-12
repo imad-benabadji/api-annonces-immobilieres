@@ -6,6 +6,7 @@ export const MOT_DE_PASSE = "MotDePasseTest123!";
 
 export async function reinitialiserBase() {
   await prisma.$transaction([
+    prisma.tentativeConnexion.deleteMany(),
     prisma.favori.deleteMany(),
     prisma.reponse.deleteMany(),
     prisma.question.deleteMany(),

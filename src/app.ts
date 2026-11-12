@@ -13,6 +13,7 @@ import { auth } from "./routes/auth";
 import { sante } from "./routes/sante";
 import type { AppEnv } from "./types";
 import { infosOpenAPI } from "./openapi";
+import { etag } from "hono/etag";
 
 
 export const app = new OpenAPIHono<AppEnv>({
@@ -43,7 +44,16 @@ app.use(
     maxAge: 600, // le navigateur garde la réponse préliminaire 10 min
   }),
 );
-
+// no-store par défaut, si la route n'a rien déclaré
+app.use(async (c, next) => {
+  await next();
+  if (!c.res.headers.has("Cache-Control")) c.res.headers.set("Cache-Control", "no-store");
+});
+// ETag sur les lectures d'annonces : empreinte du corps de la réponse.
+// Si le client renvoie la même empreinte (If-None-Match) → 304, corps vide.
+// AVANT les routes : dans Hono, l'ordre de déclaration est l'ordre d'exécution.
+app.get("/annonces", etag());
+app.get("/annonces/:id", etag());
 // --- Routes ---
 app.route("/", sante);
 app.route("/", auth);
@@ -61,13 +71,13 @@ app.doc31("/openapi.json", infosOpenAPI);
 
 app.get("/docs", swaggerUI({ url: "/openapi.json" }));
 
+
 // --- Erreurs : une seule forme pour toute l'API ---
 app.notFound((c) => c.json(corpsErreur("NOT_FOUND", "Ressource introuvable"), 404));
 
 app.onError((err, c) => {
   if (err instanceof ApiError) {
-    return c.json(corpsErreur(err.code, err.message, err.details), err.status);
-  }
+    return c.json(corpsErreur(err.code, err.message, err.details), err.status, err.entetes);  }
   if (err instanceof HTTPException) {
     // Levée par Hono lui-même, ex. JSON mal formé dans le body
     return c.json(corpsErreur("BAD_REQUEST", err.message), err.status as 400);
