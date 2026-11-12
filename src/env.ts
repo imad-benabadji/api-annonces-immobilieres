@@ -10,6 +10,8 @@ const Env = z.object({
   // Durée de vie du jeton d'accès, en secondes (1 h par défaut)
   JWT_EXPIRES_IN: z.coerce.number().int().positive().default(3600),
   PORT: z.coerce.number().int().positive().default(3000),
+    // LOG_SQL=1 : affiche chaque requête SQL (pour MESURER le N+1 en démo)
+  LOG_SQL: z.enum(["0", "1"]).default("0"),
   // Origines navigateur autorisées, séparées par des virgules. Jamais "*".
   CORS_ORIGINS: z
     .string()

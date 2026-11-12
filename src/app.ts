@@ -13,7 +13,7 @@ import { auth } from "./routes/auth";
 import { sante } from "./routes/sante";
 import type { AppEnv } from "./types";
 import { infosOpenAPI } from "./openapi";
-
+import { creerYoga } from "./graphql";
 
 export const app = new OpenAPIHono<AppEnv>({
   // Appelé quand un schéma (body, query, path) échoue :
@@ -49,6 +49,10 @@ app.route("/", sante);
 app.route("/", auth);
 app.route("/", annonces);
 app.route("/", questions);
+
+// --- GraphQL : un seul endpoint, GraphiQL (interface de test) sur GET /graphql ---
+const yoga = creerYoga();
+app.on(["GET", "POST"], "/graphql", (c) => yoga.fetch(c.req.raw));
 
 // --- Contrat OpenAPI ---
 app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
