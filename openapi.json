@@ -776,6 +776,24 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Trop de tentatives : réessayer après le délai indiqué",
+            "headers": {
+              "Retry-After": {
+                "description": "Délai en secondes",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
           }
         }
       }

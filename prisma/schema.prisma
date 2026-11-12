@@ -124,3 +124,9 @@ model Favori {
   @@id([userId, annonceId])
   @@index([annonceId])
 }
+model TentativeConnexion {
+  id        Int      @id @default(autoincrement())
+  cle       String              // "ip:1.2.3.4" ou "email:agent.a@immo.fr"
+  createdAt DateTime @default(now())
+  @@index([cle, createdAt])
+}

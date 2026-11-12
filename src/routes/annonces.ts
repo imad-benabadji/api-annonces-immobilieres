@@ -14,6 +14,7 @@ import {
 } from "../schemas/annonce";
 import { IdParam, PaginationQuery, meta } from "../schemas/commun";
 import type { AppEnv } from "../types";
+import { cacheSelonAppelant } from "../lib/cache";
 
 const json = <T>(schema: T) => ({ content: { "application/json": { schema } } });
 const erreur = (description: string) => ({ description, ...json(ErreurSchema) });
@@ -202,6 +203,8 @@ annonces.openapi(lister, async (c) => {
     }),
     prisma.annonce.count({ where }),
   ]);
+      // Même réponse pour tout le monde (publiées uniquement) → cacheable partout, 1 min
+  c.header("Cache-Control", "public, max-age=60");
   return c.json({ data: data.map(versAnnonce), meta: meta(page, limit, total) }, 200);
 });
 
@@ -213,6 +216,7 @@ annonces.openapi(detail, async (c) => {
     select: selectAnnonce,
   });
   if (!annonce) throw introuvable();
+  cacheSelonAppelant(c, c.get("user") !== null);
   return c.json(versAnnonce(annonce), 200);
 });
 
@@ -229,6 +233,7 @@ annonces.openapi(mesAnnonces, async (c) => {
     }),
     prisma.annonce.count({ where }),
   ]);
+  c.header("Cache-Control", "private, no-cache"); // propre à l'agent connecté
   return c.json({ data: data.map(versAnnonce), meta: meta(page, limit, total) }, 200);
 });
 
